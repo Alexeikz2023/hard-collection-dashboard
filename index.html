@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="description" content="Интерактивный демонстрационный дашборд Hard Collection. Только синтетические данные.">
+  <meta name="theme-color" content="#101619">
+  <title>Hard Collection — операционный дашборд</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./demo.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">К содержанию</a>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img src="./mark.svg" width="36" height="36" alt=""><div><strong>Hard<span>Collection</span></strong><small>РАБОЧЕЕ ПРОСТРАНСТВО</small></div></div>
+    <div class="tenant"><span class="tenant-icon" data-icon="building" aria-hidden="true"></span><div><b>Демо-портфель</b><small>Казахстан · KZT</small></div></div>
+    <nav id="navigation" aria-label="Разделы"></nav>
+    <div class="sidebar-foot"><span class="demo-dot"></span><div><b>Тестовая среда</b><small>Без подключения к системам</small></div></div>
+  </aside>
+  <div class="work" id="workspace" tabindex="-1">
+    <header class="top">
+      <div class="breadcrumb"><button type="button" class="control menu" id="menu" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false"><span data-icon="menu" aria-hidden="true"></span></button><span>Рабочее пространство</span><span class="crumb-sep">/</span><strong id="breadcrumb">Обзор</strong></div>
+      <div class="top-actions"><span class="demo-chip"><span class="demo-dot"></span> Демо-данные</span><button type="button" class="control reset" id="reset" aria-label="Сбросить демо"><span data-icon="reset" aria-hidden="true"></span><span>Сбросить демо</span></button></div>
+    </header>
+    <main class="content">
+      <section class="heading"><div><p class="eyebrow" id="eyebrow">ПОРТФЕЛЬ ВЗЫСКАНИЯ</p><h1>Операционный обзор</h1><p id="subtitle" class="muted"></p></div><div class="filters"><label><span>Период</span><select id="period"><option value="7">7 дней</option><option value="14">14 дней</option><option value="30" selected>30 дней</option></select></label><label><span>Просрочка</span><select id="segment"><option value="all">Все сегменты</option><option value="early">1–29 дней</option><option value="mid">30–89 дней</option><option value="late">90+ дней</option></select></label></div></section>
+      <div id="dashboard">
+        <div class="rolebar"><div class="roles" id="roles" aria-label="Тестовые роли"></div><span class="snapshot"><span data-icon="calendar" aria-hidden="true"></span><span id="snapshot"></span></span></div>
+        <section class="exception-band" id="exceptions" aria-label="Требуют внимания"></section>
+        <section class="kpis" id="kpis" aria-label="Ключевые показатели"></section>
+        <div class="board" id="board">
+          <section class="panel trend" id="trend"></section>
+          <section class="panel funnel" id="funnel"></section>
+          <section class="panel queue" id="queue"><div class="panel-head"><div><p class="eyebrow">СЛЕДУЮЩИЕ ДЕЙСТВИЯ</p><h2 id="queue-title">Приоритетная очередь</h2><p class="muted" id="queue-note"></p></div><button type="button" class="text-action" data-view="portfolio" data-tab="tasks">К задачам <span aria-hidden="true">↗</span></button></div><div id="queue-list"></div></section>
+          <section class="panel channels" id="channels"></section>
+          <section class="panel breakdown" id="breakdown"></section>
+          <section class="panel updates" id="updates"></section>
+        </div>
+      </div>
+      <section id="module" hidden aria-label="Показатели раздела"><div id="module-tabs" class="roles" aria-label="Вкладки раздела"></div><div class="panel" id="module-panel"></div></section>
+      <footer><span>Hard Collection · интерактивный прототип</span><span>Все записи и показатели вымышлены. Действия не выходят за пределы вкладки.</span></footer>
+    </main>
+  </div>
+  <dialog id="case-dialog" aria-labelledby="case-title"><div class="dialog-inner" id="case-detail"></div></dialog>
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+</body>
+</html>
