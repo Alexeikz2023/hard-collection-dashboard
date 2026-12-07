@@ -122,11 +122,11 @@ function renderChart(d) {
   const line=(list)=>list.map((v,i)=>xy(v,i).map(z=>z.toFixed(2)).join(',')).join(' ');
   const [lastX,lastY]=xy(values.at(-1),values.length-1);
   const ticks=Array.from({length:5},(_,i)=>{const y=168-143*i/4;return `<line class="grid" x1="54" y1="${y}" x2="618" y2="${y}"/><text x="44" y="${y+4}" text-anchor="end">${esc(dec.format(i*step))}${npl?'%':''}</text>`;}).join('');
-  const dayTicks=d.series.map((p,i)=>i===0||i===d.series.length-1||i%Math.ceil(d.series.length/5)===0?`<text x="${xy(0,i)[0]}" y="190" text-anchor="middle">${p.day}.11</text>`:'').join('');
+  const dayTicks=d.series.map((p,i)=>i===0||i===d.series.length-1||(d.series.length-1-i>=Math.ceil(d.series.length/6)&&i%Math.ceil(d.series.length/4)===0)?`<text x="${xy(0,i)[0]}" y="190" text-anchor="middle">${p.day}.11</text>`:'').join('');
   const controls=`<div class="view-toggle" aria-label="Ряд графика"><button type="button" data-chart="recovery" aria-pressed="${!npl}">Поступления</button><button type="button" data-chart="npl" aria-pressed="${npl}">NPL 90+</button></div>`;
   const summary=npl?`На дату среза: ${pct(d.npl,d.balance)}`:`За период: ${million(d.actual)}`;
   const showGoal=!npl||portfolioTrend;
-  $('trend').innerHTML=panelHead('ДИНАМИКА',npl?'Проблемная задолженность':'Поступления и план',npl?'Демо-динамика доли баланса с просрочкой 90+':'Ежедневные суммы, млн ₸',controls)+`<svg class="chart" viewBox="0 0 640 203" role="img" aria-label="${esc(summary)}">${ticks}${dayTicks}<polygon class="area" points="54,168 ${line(values)} 618,168"/>${showGoal?`<polyline class="goal" points="${line(goal)}"/>`:''}<polyline class="actual" points="${line(values)}"/><circle class="last" cx="${lastX}" cy="${lastY}" r="4.5"/></svg><div class="chart-key"><span><i class="key-solid"></i> Факт</span>${showGoal?`<span><i class="key-dash"></i> ${npl?'Демо-ориентир':'План'}</span>`:''}<b>${esc(summary)}</b></div>`;
+  $('trend').innerHTML=panelHead('ДИНАМИКА',npl?'Проблемная задолженность':'Поступления и план',npl?'Демо-динамика доли баланса с просрочкой 90+':'Ежедневные суммы, млн ₸',controls)+`<div class="chart-total"><strong>${esc(npl?pct(d.npl,d.balance):million(d.actual))}</strong><span>${npl?'доля в выбранном портфеле':`из ${esc(million(d.plan))} по плану`}</span></div><svg class="chart" viewBox="0 0 640 203" role="img" aria-label="${esc(summary)}">${ticks}${dayTicks}<polygon class="area" points="54,168 ${line(values)} 618,168"/>${showGoal?`<polyline class="goal" points="${line(goal)}"/>`:''}<polyline class="actual" points="${line(values)}"/><circle class="last" cx="${lastX}" cy="${lastY}" r="4.5"/></svg><div class="chart-key"><span><i class="key-solid"></i> Факт</span>${showGoal?`<span><i class="key-dash"></i> ${npl?'Демо-ориентир':'План'}</span>`:''}</div>`;
 }
 function bar(label,value,max,display,tone='') {return `<div class="bar ${tone}"><div class="bar-title"><span>${esc(label)}</span><strong>${esc(display)}</strong></div><progress aria-label="${esc(label)}" max="${max||1}" value="${value}"></progress></div>`;}
 function renderAnalytic(d) {
@@ -141,9 +141,9 @@ function renderAnalytic(d) {
 function caseLink(id) { return `<button type="button" class="case-button" data-case="${esc(id)}">${esc(id)}</button>`; }
 function drawQueue() {
   const list=visibleCases();
-  $('queue-title').textContent=roles[state.role][3];
-  $('queue-note').textContent=`${roles[state.role][4]} · ${list.length} открытых задач в демо-срезе`;
-  $('queue-list').innerHTML=list.length?`<div class="table-wrap"><table><thead><tr><th scope="col">Кейс</th><th scope="col">Баланс</th><th scope="col">DPD</th><th scope="col">Следующее действие</th><th scope="col">Статус</th></tr></thead><tbody>${list.map(c=>`<tr><td>${caseLink(c.id)}<span class="case-sub">${esc(c.context)}</span></td><td class="amount">${esc(money(c.amount))}</td><td>${c.dpd}</td><td>${esc(c.title)}</td><td>${pill(c.status,c.tone)}</td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">Нет открытых задач для этого сегмента и роли. Выберите другой сегмент или сбросьте демо.</p>`;
+  $('queue-title').textContent=state.role==='leader'?'В первую очередь':roles[state.role][3];
+  $('queue-note').textContent=`Показано ${Math.min(list.length,3)} из ${list.length} открытых задач`;
+  $('queue-list').innerHTML=list.length?list.slice(0,3).map(c=>`<button type="button" class="task-row" data-case="${esc(c.id)}"><span class="task-meta">${pill(c.status,c.tone)} <span>${esc(c.id)}</span></span><strong>${esc(c.title)}</strong><span class="task-bottom">${esc(money(c.amount))} · ${c.dpd} дн. просрочки ${icon('arrow')}</span></button>`).join(''):'<p class="empty">Нет открытых задач для этой роли и сегмента.</p>';
 }
 function renderModule() {
   const data=modules[state.view];
@@ -166,7 +166,11 @@ function render() {
   document.querySelectorAll('nav [data-view]').forEach(btn=>{const active=btn.dataset.view===state.view;btn.classList.toggle('active',active);if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
   if(!home) {renderModule();return;}
   $('board').dataset.role=state.role;
-  $('roles').querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.role===state.role)));
+  const firstPanel=state.role==='leader'?$('trend'):$('queue');
+  if($('board').firstElementChild!==firstPanel)$('board').prepend(firstPanel);
+  $('roles').value=state.role;
+  const analysis=state.pane==='analysis'; $('analysis').hidden=!analysis; $('board').hidden=analysis;
+  document.querySelectorAll('[data-pane]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.pane===(analysis?'analysis':'summary'))));
   const d=aggregate();
   kpis(d);exceptions();renderChart(d);renderAnalytic(d);drawQueue();
 }
@@ -184,7 +188,7 @@ function announce(text) {
   toastTimer=setTimeout(()=>{$('toast').hidden=true;},4500);
 }
 function reset() {
-  Object.assign(state,{role:'leader',view:'home',tab:null,period:30,segment:'all',chart:'recovery',caseId:null});
+  Object.assign(state,{pane:'summary',role:'leader',view:'home',tab:null,period:30,segment:'all',chart:'recovery',caseId:null});
   state.done.clear();$('period').value='30';$('segment').value='all';
   if(caseDialog.open)caseDialog.close();
   setMenu(false);render();window.scrollTo(0,0);announce('Демо возвращено к исходным данным.');
@@ -196,7 +200,8 @@ function goTo(view,tab=null) {
 }
 document.querySelectorAll('[data-icon]').forEach(node=>{node.innerHTML=icon(node.dataset.icon);});
 $('navigation').innerHTML=nav.map(([title,keys])=>`<div class="nav-group"><p class="nav-label">${esc(title)}</p>${keys.map(key=>`<button type="button" class="nav-button" data-view="${key}">${icon(views[key][1])}${esc(views[key][0])}</button>`).join('')}</div>`).join('');
-$('roles').innerHTML=Object.entries(roles).map(([id,[label]])=>`<button type="button" data-role="${id}">${esc(label)}</button>`).join('');
+$('roles').innerHTML=Object.entries(roles).map(([id,[label]])=>`<option value="${id}">${esc(label)}</option>`).join('');
+$('roles').addEventListener('change',()=>{state.role=$('roles').value;state.pane='summary';goTo('home');});
 $('snapshot').textContent=`Срез · ${snapshot}`;
 $('period').addEventListener('change',()=>{state.period=Number($('period').value);render();});
 $('segment').addEventListener('change',()=>{state.segment=$('segment').value;render();});
@@ -208,7 +213,7 @@ document.addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
   const b=button.dataset;
   if(b.view)goTo(b.view,b.tab);
-  else if(b.role&&Object.hasOwn(roles,b.role)){state.role=b.role;render();}
+  else if(b.pane){state.pane=b.pane;render();}
   else if(b.chart){state.chart=b.chart;renderChart(aggregate());$('trend').querySelector(`button[aria-pressed="true"]`).focus({preventScroll:true});}
   else if(b.module){state.tab=b.module;renderModule();$('module-tabs').querySelector('button[aria-pressed="true"]').focus({preventScroll:true});}
   else if(b.case)showCase(b.case);
