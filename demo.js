@@ -32,21 +32,31 @@ const cases = [
   {id:'DEMO-086',segment:'late',dpd:127,amount:964000,owner:'lawyer',severity:1,tone:'good',status:'Черновик',title:'Рассмотреть пакет документов',context:'Legal Engine · претензия',history:['Загружен синтетический черновик','Проверка пакета остаётся за юристом']}
 ];
 const views = {
-  home:['Обзор','grid'],portfolio:['Портфель и задачи','box'],communication:['Коммуникации','chat'],legal:['Юридический блок','scale'],money:['Платежи и биллинг','money'],control:['Комплаенс и жалобы','shield'],reports:['Отчёты','chart'],settings:['Настройки','settings']
+  home:['Обзор','grid'],portfolio:['Портфель и задачи','box'],communication:['Контакт-центр','chat'],legal:['Юридический блок','scale'],money:['Платежи и биллинг','money'],control:['Комплаенс и жалобы','shield'],reports:['Отчёты','chart'],settings:['Настройки','settings']
 };
+// These facts describe the case, independently of its next task.
+const contractChecks = [
+  {id:'DEMO-054', field:'Сумма', result:'Значение требует ручной сверки', mismatch:true},
+  {id:'DEMO-086', field:'Пакет', result:'Данные демо-пакета согласованы', mismatch:false}
+];
+const complaints = [
+  {id:'DEMO-018', subject:'Проверка содержания контакта', due:'30.11', dueToday:true},
+  {id:'DEMO-031', subject:'Отказ от звонков', due:'Блокировка сразу', dueToday:false}
+];
 const modules = {
  portfolio:[
-  ['cases','Кейсы','Суммы, просрочка и история действий в синтетическом реестре.',['Кейс','Действие','Сумма','Статус'],cases.map(c=>[c.id,c.context,money(c.amount),c.status,c.id]),[['Демо-кейсов','7'],['Групп просрочки','3']]],
-  ['tasks','Задачи','Задачи по оплате, обращениям и документам. Отметки действуют только в этой вкладке браузера.',['Кейс','Следующее действие','Направление','Статус'],cases.map(c=>[c.id,c.title,roles[c.owner][0],c.status,c.id]),[['Юридическая очередь','2'],['Контроль соответствия','2']]],
+  ['cases','Кейсы','Кейсы выбранной роли и сегмента, включая выполненные задачи.',['Кейс','Действие','Сумма','Статус']],
+  ['tasks','Задачи','Задачи выбранной роли и сегмента. Отметки действуют только в этой вкладке браузера.',['Кейс','Следующее действие','Направление','Статус']],
   ['import','Импорт портфеля','Предпросмотр истории загрузок. Загрузка настоящих файлов отключена.',['Пакет','Операция','Результат','Статус'],[['DEMO-IMPORT-04','Новый портфель','120 строк принято','Завершён'],['DEMO-IMPORT-03','Обновление кейсов','38 строк принято','Завершён'],['DEMO-IMPORT-02','Предпроверка','2 строки с ошибками','Требует внимания']],[['Принято строк','158'],['Пакетов','3']]]
  ],
  communication:[
-  ['ai','AI-коллектор','Голос, WhatsApp, SMS и веб-чат показаны в единой истории. Реальные контакты отключены.',['Диалог','Канал','Итог','Статус'],[['DEMO-COM-11','Телефон','Передача оператору','На проверке','DEMO-063'],['DEMO-COM-12','WhatsApp','Образец подтверждения','Демо','DEMO-075'],['DEMO-COM-13','SMS','Резервный канал','Демо'],['DEMO-COM-14','Веб-чат','Вопрос о платеже','Демо']],[['Каналы','4'],['Живые интеграции','Нет']]],
+  ['contact','Контакт-центр','Интерактивный учебный диалог.',[],[],[]],
+  ['ai','AI-коллектор','Голос, исторический WhatsApp (отключён), SMS и веб-чат. Реальные контакты отключены.',['Диалог','Канал','Итог','Статус'],[['DEMO-COM-11','Телефон','Передача оператору','На проверке','DEMO-063'],['DEMO-COM-12','WhatsApp','Образец подтверждения','Демо','DEMO-075'],['DEMO-COM-13','SMS','Резервный канал','Демо'],['DEMO-COM-14','Веб-чат','Вопрос о платеже','Демо']],[['Каналы','4'],['Живые интеграции','Нет']]],
   ['calls','Обзвон e-агентом','Кампании, очередь, итоги звонков и отказы. Запуск звонков не предусмотрен.',['Кампания','Сегмент','Итог','Статус'],[['DEMO-VOICE-01','30–89 дней','10 из 14 попыток обработано','Приостановлена'],['DEMO-VOICE-02','1–29 дней','1 передача оператору','Демо','DEMO-063'],['DEMO-031','90+ дней','Отказ от звонков','Контакт закрыт','DEMO-031']],[['Демо-кампании','2'],['Автообзвон','Отключён']]]
  ],
  legal:[
   ['engine','Legal Engine','Очередь правовых документов: сверка условий, черновик и согласование.',['Кейс','Документ','Следующий этап','Статус'],[['DEMO-086','Претензия','Проверка пакета юристом','Черновик','DEMO-086'],['DEMO-054','Пакет к согласованию','Устранить расхождение','Пауза','DEMO-054']],[['Черновики','1'],['Приостановлено','1']]],
-  ['contracts','Проверка договоров','Пример сверки реквизитов и суммы. Загрузки и подтверждения документов отключены.',['Кейс','Проверка','Наблюдение','Статус'],[['DEMO-054','Сумма','Значение требует ручной сверки','Расхождение','DEMO-054'],['DEMO-086','Пакет','Данные демо-пакета согласованы','Проверено','DEMO-086']],[['Расхождений','1'],['Файлы','Не хранятся']]],
+  ['contracts','Проверка договоров','Пример сверки реквизитов и суммы. Загрузки и подтверждения документов отключены.',['Кейс','Проверка','Наблюдение','Статус']],
   ['knowledge','Нормативная база','Иллюстрация очереди редакций, источников и правил. Не справочная правовая система.',['Запись','Тип','Следующий этап','Статус'],[['DEMO-RULE-01','Версия правила','Проверка редакции','К проверке'],['DEMO-RULE-02','Карточка источника','Сопоставить версию','Черновик']],[['Синхронизация','Отключена'],['Демо-записи','2']]],
   ['assistant','Помощник юриста','Пример внутреннего поиска с источниками. Live-модели не подключены.',['Запрос','Результат','Источник','Статус'],[['DEMO-ASK-01','Порядок проверки пакета','Демо-чек-лист','Пример'],['DEMO-ASK-02','Порядок сверки договора','Карточка DEMO-RULE-02','Пример']],[['Проверка человеком','Обязательна'],['Вызовы моделей','Нет']]]
  ],
@@ -55,19 +65,63 @@ const modules = {
   ['billing','Биллинг','Образец начислений и счетов. Стоимости не являются тарифами продукта.',['Начисление','Тип','Сумма','Статус'],[['DEMO-FEE-01','Success Fee','12 500 ₸','Демо'],['DEMO-FEE-02','Услуги обработки документов','8 000 ₸','Демо'],['DEMO-INV-01','Счёт за период','20 500 ₸','Черновик']],[['Демо-начисления','20 500 ₸'],['Счета','1']]]
  ],
  control:[
-  ['complaints','Жалобы и SLA','Очередь обращений по сроку обработки и критичности.',['Кейс','Обращение','Срок','Статус'],[['DEMO-018','Проверка содержания контакта','30.11','SLA сегодня','DEMO-018'],['DEMO-031','Отказ от звонков','Блокировка сразу','Контакт закрыт','DEMO-031']],[['Срок сегодня','1'],['Открытые обращения','2']]],
-  ['audit','Комплаенс и аудит','Визуализация правил контакта и журнала событий. Нет подключения к реестрам.',['Событие','Контроль','Результат','Статус'],[['DEMO-031','Стоп-лист звонков','Исходящий звонок заблокирован','Блокировка','DEMO-031'],['DEMO-AUDIT-02','Окно контакта','Контакт не создан','Блокировка'],['DEMO-AUDIT-03','Журнал действий','Изменение только в демо','Пример']],[['Стоп-лист','Демо'],['Экспорт PII','Нет']]]
+  ['complaints','Жалобы и SLA','Очередь обращений по сроку обработки и критичности.',['Кейс','Обращение','Срок','Статус']],
+  ['audit','Комплаенс и аудит','Ограничения по выбранному сегменту и общие примеры контроля.',['Событие','Контроль','Результат','Статус'],[
+    ['DEMO-AUDIT-02','Окно контакта','Контакт не создан','Блокировка'],
+    ['DEMO-AUDIT-03','Журнал действий','Изменение только в демо','Пример']
+  ]]
  ],
  reports:[['metrics','Показатели и методика','Как читать метрики операционного обзора. Экспорт здесь не выполняется.',['Показатель','Что считаем','Срез','Статус'],[['Поступления','Сумма подтверждённых демо-поступлений','Период','Демо'],['NPL 90+','Баланс 90+ / баланс портфеля','На дату среза','Демо'],['PTP','Обещания оплаты / состоявшиеся контакты','Период','Демо'],['Выполнение плана','Поступления / план','Период','Демо']],[['Валюта','KZT'],['Источники','Синтетика']]]],
  settings:[['profile','Контур и настройки','Тестовое представление ролей и настроек, не вход в систему и не управление доступом.',['Настройка','Режим','Среда','Статус'],[['Роли','Руководитель / оператор / юрист / комплаенс','Демо','Переключаются в обзоре'],['Интеграции','Ни одного внешнего подключения','Демо','Отключены'],['Данные','Вымышленные записи; изменения в памяти вкладки','Демо','Не сохраняются']],[['Аутентификация','Нет'],['Синтетические данные','Да']]]]
 };
 const nav = [['РАБОЧИЙ КОНТУР',['home','portfolio','communication','legal','money']],['КОНТРОЛЬ',['control','reports','settings']]];
-const state = {role:'leader',view:'home',tab:null,period:30,segment:'all',chart:'recovery',done:new Set(),caseId:null};
+function initialState() {
+  return {
+    role:'leader', view:'home', pane:'summary', tab:null, period:30,
+    segment:'all', chart:'recovery', done:new Set(), caseId:null, blocks:seedBlocks()
+  };
+}
+const state = initialState();
 const caseDialog = $('case-dialog');
 let toastTimer;
 
 function caseInSegment(c) {return state.segment==='all'||c.segment===state.segment;}
-function visibleCases() {return cases.filter(c=>caseInSegment(c)&&!state.done.has(c.id)&&(state.role==='leader'||state.role===c.owner));}
+function caseById(id) { return cases.find(c => c.id === id); }
+function roleOwns(c) { return state.role === 'leader' || state.role === c.owner; }
+function canSeeCase(c) { return caseInSegment(c) && roleOwns(c); }
+function canComplete(c) {
+  return Boolean(c) && roleOwns(c) && !c.locked && !state.done.has(c.id);
+}
+function visibleCases() { return cases.filter(c => canSeeCase(c) && !state.done.has(c.id)); }
+
+function seedBlocks() {
+  return new Map([
+    ['DEMO-031', {action:'stop', reason:'отказ от звонков', at:'14:09', seeded:true}],
+    ['DEMO-018', {action:'complaint', reason:'активная жалоба, нужна ручная проверка', at:'на дату среза', seeded:true}]
+  ]);
+}
+
+function recordContactBlock({id, action, reason, at}) {
+  if (!caseById(id) || state.blocks.has(id)) return;
+  state.blocks.set(id, {action, reason, at});
+  announce(`Контакт по ${id} заблокирован: ${reason}.`);
+}
+
+function caseFacts() {
+  const inSegment = item => caseInSegment(caseById(item.id));
+  const contracts = contractChecks.filter(inSegment);
+  const appeals = complaints.filter(inSegment);
+  const blocks = [...state.blocks].filter(([id]) => caseInSegment(caseById(id)));
+  return {
+    contracts, appeals, blocks,
+    mismatches: contracts.filter(check => check.mismatch).length,
+    dueToday: appeals.filter(appeal => appeal.dueToday).length,
+    refusals: blocks.filter(([, block]) => block.action === 'stop').length
+  };
+}
+
+// Load and reset the dashboard even when the optional script is unavailable.
+const contactCenter = globalThis.HardContactCenter;
 function selectSegments() {return Object.entries(segments).filter(([key])=>state.segment==='all'||key===state.segment).map(([,s])=>s);}
 function daily(s,i) {
   const p=(i*17+i%4*3)%29;
@@ -96,20 +150,20 @@ function panelHead(label,title,description,extra='') {
   return `<div class="panel-head"><div><p class="eyebrow">${esc(label)}</p><h2>${esc(title)}</h2><p class="muted">${esc(description)}</p></div>${extra}</div>`;
 }
 function pill(text,tone='') {return `<span class="pill ${tone}">${esc(text)}</span>`;}
-function kpis(d) {
+function kpis(d, fact) {
   const open=cases.filter(c=>caseInSegment(c)&&!state.done.has(c.id));
   const n=(f)=>open.filter(f).length;
   const rows={
     leader:[['Поступления',million(d.actual),`План ${million(d.plan)} · ${pct(d.actual,d.plan)}`,'money','good'],['Портфель',million(d.balance),`${ru.format(d.active)} активных кейсов · на дату среза`,'box'],['Доля NPL 90+',pct(d.npl,d.balance),'По сумме портфеля · на дату среза','chart'],['Обещания оплаты',pct(d.promises,d.contacts),`${ru.format(d.promises)} из ${ru.format(d.contacts)} контактов`,'tasks']],
     operator:[['В рабочей очереди',n(c=>c.owner==='operator'),'Открытые задачи оператора','tasks'],['Состоялись контакты',ru.format(d.contacts),`Из ${ru.format(d.calls)} попыток`,'chat'],['Обещания оплаты',ru.format(d.promises),`${pct(d.promises,d.contacts)} от контактов`,'calendar'],['Срок сегодня',n(c=>c.owner==='operator'&&c.severity>=2),'Проверьте приоритетную очередь','clock','warn']],
-    lawyer:[['В юридической очереди',n(c=>c.owner==='lawyer'),'Открытые задачи','scale'],['Расхождения',n(c=>c.id==='DEMO-054'),'Ожидают сверки договора','alert','warn'],['На согласовании',n(c=>c.id==='DEMO-086'),'Демо-пакеты документов','box'],['Портфель 90+',million(d.npl),'Баланс сегмента на дату среза','money']],
-    control:[['Задачи контроля',n(c=>c.owner==='control'),'Открытые задачи','shield'],['Жалобы со сроком сегодня',n(c=>c.id==='DEMO-018'),'Демо-SLA на дату среза','clock','warn'],['Отказы от звонков',n(c=>c.locked),'Демо-стоп-лист · не снимается','alert','warn'],['Попыток контакта',ru.format(d.calls),'За выбранный период','chat']]
+    lawyer:[['В юридической очереди',n(c=>c.owner==='lawyer'),'Открытые задачи','scale'],['Расхождения',fact.mismatches,'Ожидают сверки договора','alert','warn'],['На согласовании',n(c=>c.id==='DEMO-086'),'Демо-пакеты документов','box'],['Портфель 90+',million(d.npl),'Баланс сегмента на дату среза','money']],
+    control:[['Задачи контроля',n(c=>c.owner==='control'),'Открытые задачи','shield'],['Жалобы со сроком сегодня',fact.dueToday,'Демо-SLA на дату среза','clock','warn'],['Отказы от контакта',fact.refusals,'Зафиксированные отказы в сегменте','alert','warn'],['Попыток контакта',ru.format(d.calls),'За выбранный период','chat']]
   }[state.role];
   $('kpis').innerHTML=rows.map(([label,value,hint,glyph,tone=''])=>`<div class="kpi"><div class="kpi-head">${esc(label)}${icon(glyph)}</div><strong class="kpi-value">${esc(value)}</strong><span class="kpi-meta ${tone}">${esc(hint)}</span></div>`).join('');
 }
-function exceptions() {
-  const items=[['Срок по жалобам','control','complaints','DEMO-018'],['Расхождения договоров','legal','contracts','DEMO-054'],['Отказы от звонков','control','audit','DEMO-031']];
-  $('exceptions').innerHTML=`<div class="exception-title">${icon('alert')}<strong>Требуют внимания</strong></div>`+items.map(([name,view,tab,id],i)=>`<button type="button" class="exception-button" data-view="${view}" data-tab="${tab}"><span>${esc(name)}</span><span><strong class="${i===0?'danger':''}">${cases.some(c=>c.id===id&&caseInSegment(c)&&!state.done.has(c.id))?1:0}</strong> ${icon('arrow')}</span></button>`).join('');
+function exceptions(f) {
+  const items=[['Срок по жалобам','control','complaints',f.dueToday],['Расхождения договоров','legal','contracts',f.mismatches],['Отказы от контакта','control','audit',f.refusals]];
+  $('exceptions').innerHTML=`<div class="exception-title">${icon('alert')}<strong>Требуют внимания</strong></div>`+items.map(([name,view,tab,count],i)=>`<button type="button" class="exception-button" data-view="${view}" data-tab="${tab}"><span>${esc(name)}</span><span><strong class="${i===0?'danger':''}">${count}</strong> ${icon('arrow')}</span></button>`).join('');
 }
 function renderChart(d) {
   const npl=state.chart==='npl', end=d.npl/d.balance*100;
@@ -135,7 +189,8 @@ function renderAnalytic(d) {
   ].map(([label,value,tone])=>bar(label,value,d.calls,ru.format(value),tone)).join('')}</div><p class="group-note">Доля обещаний от состоявшихся контактов: <strong>${esc(pct(d.promises,d.contacts))}</strong></p>`;
   $('channels').innerHTML=panelHead('КАНАЛЫ','Контакты по каналам','Доли от всех попыток за период')+`<div class="channel-body">${['Телефон и e-агент','WhatsApp','SMS','Веб-чат'].map((label,i)=>bar(label,d.attempts[i],d.calls,pct(d.attempts[i],d.calls),['','blue','ochre','gray'][i])).join('')}</div><div class="guard">${icon('shield')} Демо: реальные звонки и отправка сообщений отключены</div>`;
   $('breakdown').innerHTML=panelHead('СТРУКТУРА','Портфель по просрочке','DPD — дни просрочки · остаток на дату среза')+`<div class="table-wrap"><table><thead><tr><th>Сегмент</th><th>Кейсы</th><th>Баланс</th><th>Доля</th></tr></thead><tbody>${selectSegments().map(s=>`<tr><td>${esc(s.label)}</td><td>${ru.format(s.active)}</td><td class="amount">${esc(million(s.balance))}</td><td>${esc(pct(s.balance,d.balance))}</td></tr>`).join('')}</tbody></table></div>`;
-  const events=[['upload','Импорт принят','Пакет DEMO-IMPORT-04 · 120 строк','15:46'],['shield','Контакт заблокирован','Демо-стоп-лист · DEMO-031','14:09'],['check','Сверка завершена','Поступление DEMO-PAY-03','11:22']];
+  const added=[...state.blocks].filter(([,b])=>!b.seeded).reverse().map(([id,b])=>['shield','Контакт заблокирован',id+' · '+b.reason,b.at]);
+  const events=[...added,['upload','Импорт принят','Пакет DEMO-IMPORT-04 · 120 строк','15:46'],['shield','Контакт заблокирован','Демо-стоп-лист · DEMO-031','14:09'],['check','Сверка завершена','Поступление DEMO-PAY-03','11:22']];
   $('updates').innerHTML=panelHead('ЖУРНАЛ','Последние события','Иллюстрация истории · все сегменты')+`<ul class="events">${events.map(([g,name,info,time])=>`<li>${icon(g)}<div><b>${esc(name)}</b><small>${esc(info)}</small></div><time>${esc(time)}</time></li>`).join('')}</ul>`;
 }
 function caseLink(id) { return `<button type="button" class="case-button" data-case="${esc(id)}">${esc(id)}</button>`; }
@@ -145,26 +200,110 @@ function drawQueue() {
   $('queue-note').textContent=`Показано ${Math.min(list.length,3)} из ${list.length} открытых задач`;
   $('queue-list').innerHTML=list.length?list.slice(0,3).map(c=>`<button type="button" class="task-row" data-case="${esc(c.id)}"><span class="task-meta">${pill(c.status,c.tone)} <span>${esc(c.id)}</span></span><strong>${esc(c.title)}</strong><span class="task-bottom">${esc(money(c.amount))} · ${c.dpd} дн. просрочки ${icon('arrow')}</span></button>`).join(''):'<p class="empty">Нет открытых задач для этой роли и сегмента.</p>';
 }
+function syncFilters() {
+  const home = state.view === 'home';
+  const hasSegment = ['cases','tasks','contact','contracts','complaints','audit'].includes(state.tab);
+  document.querySelector('.filters').hidden = !home && !hasSegment;
+  $('period').closest('label').hidden = !home;
+  $('period').value = String(state.period);
+  $('segment').value = state.segment;
+}
+
+function portfolioContent(tab) {
+  const scoped = cases.filter(canSeeCase);
+  const rows = scoped.map(c => {
+    const status = state.done.has(c.id) ? 'Выполнено · демо' : c.status;
+    return tab === 'tasks'
+      ? [c.id, c.title, roles[c.owner][0], status, c.id]
+      : [c.id, c.context, money(c.amount), status, c.id];
+  });
+  const open = scoped.filter(c => !state.done.has(c.id)).length;
+  const stats = tab === 'tasks'
+    ? [['Открытые задачи', open], ['Выполнено', scoped.length - open]]
+    : [['Демо-кейсов', scoped.length], ['Групп просрочки', new Set(scoped.map(c => c.segment)).size]];
+  return {rows, stats};
+}
+
+function moduleContent(tab, rows, stats) {
+  if (tab === 'cases' || tab === 'tasks') return portfolioContent(tab);
+  const facts = caseFacts();
+  if (tab === 'contracts') {
+    return {
+      rows: facts.contracts.map(c => [c.id, c.field, c.result, c.mismatch ? 'Расхождение' : 'Проверено', c.id]),
+      stats: [['Расхождений', facts.mismatches], ['Файлы', 'Не хранятся']]
+    };
+  }
+  if (tab === 'complaints') {
+    return {
+      rows: facts.appeals.map(c => [c.id, c.subject, c.due, c.dueToday ? 'SLA сегодня' : 'Контакт закрыт', c.id]),
+      stats: [['Срок сегодня', facts.dueToday], ['Обращений', facts.appeals.length]]
+    };
+  }
+  if (tab === 'audit') {
+    const restrictions = facts.blocks.reverse().map(([id, block]) => [
+      id, (block.seeded ? 'Ограничение' : 'Контакт-центр') + ' · ' + block.at,
+      block.reason, 'Блокировка', id
+    ]);
+    return {
+      rows: [...restrictions, ...rows],
+      stats: [['Блокировок контакта', restrictions.length], ['Отказы от контакта', facts.refusals]]
+    };
+  }
+  return {rows, stats};
+}
+
+function moduleRow([first, second, third, status, id]) {
+  const link = id && id !== first ? ` <span class="case-sub">${caseLink(id)}</span>` : '';
+  return `<tr><td>${id === first ? caseLink(id) : esc(first)}</td>
+    <td>${esc(second)}</td><td>${esc(third)}</td><td>${pill(status)}${link}</td></tr>`;
+}
+
 function renderModule() {
-  const data=modules[state.view];
-  const active=data.find(row=>row[0]===state.tab)||data[0];
-  state.tab=active[0];
-  $('module-tabs').innerHTML=data.map(([id,label])=>`<button type="button" data-module="${id}" aria-pressed="${id===state.tab}">${esc(label)}</button>`).join('');
-  const [,title,desc,cols,rows,configuredStats]=active;
-  const stats=state.view==='portfolio'&&state.tab==='tasks'?['lawyer','control'].map((role,i)=>[configuredStats[i][0],cases.filter(c=>c.owner===role&&!state.done.has(c.id)).length]):configuredStats;
-  $('module-panel').innerHTML=panelHead('ДЕМОНСТРАЦИЯ',title,desc)+`<div class="module-stats">${stats.map(([label,v])=>`<div class="statbox"><span>${esc(label)}</span><b>${esc(v)}</b></div>`).join('')}</div><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(title)}: таблица"><table class="module-table"><thead><tr>${cols.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(([first,second,third,fourth,id])=>`<tr><td>${id&&id===first?caseLink(id):esc(first)}</td><td>${esc(second)}</td><td>${esc(third)}</td><td>${pill(state.view==='portfolio'&&(state.tab==='tasks'||state.tab==='cases')&&state.done.has(id)?'Выполнено · демо':fourth)}${id&&id!==first?` <span class="case-sub">${caseLink(id)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+  contactCenter?.unmount?.();
+  const tabs = modules[state.view];
+  const active = tabs.find(row => row[0] === state.tab) || tabs[0];
+  const [tab, title, desc, cols, baseRows, baseStats] = active;
+  state.tab = tab;
+  syncFilters();
+  $('module-tabs').innerHTML = tabs.map(([id, label]) =>
+    `<button type="button" data-module="${id}" aria-pressed="${id === tab}">${esc(label)}</button>`
+  ).join('');
+  const panel = $('module-panel');
+  if (tab === 'contact') {
+    if (contactCenter?.mount) {
+      contactCenter.mount(panel, {role:state.role, segment:state.segment, onBlock:recordContactBlock});
+    } else {
+      panel.innerHTML = panelHead('ДЕМОНСТРАЦИЯ', title, desc) +
+        '<p class="empty" role="alert">Контакт-центр временно недоступен. Обновите страницу или выберите другой раздел.</p>';
+    }
+    return;
+  }
+  const {rows, stats} = moduleContent(tab, baseRows, baseStats);
+  const body = rows.length ? rows.map(moduleRow).join('') :
+    `<tr><td colspan="${cols.length}"><p class="empty">Нет записей для выбранной роли и сегмента.</p></td></tr>`;
+  panel.innerHTML = panelHead('ДЕМОНСТРАЦИЯ', title, desc) + `
+    <div class="module-stats">${stats.map(([label, value]) =>
+      `<div class="statbox"><span>${esc(label)}</span><b>${esc(value)}</b></div>`
+    ).join('')}</div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="${esc(title)}: таблица">
+      <table class="module-table">
+        <thead><tr>${cols.map(col => `<th scope="col">${esc(col)}</th>`).join('')}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>`;
 }
 function render() {
   const home=state.view==='home';
   $('dashboard').hidden=!home;
   $('module').hidden=home;
-  document.querySelector('.filters').hidden=!home;
   $('breadcrumb').textContent=views[state.view][0];
   $('eyebrow').textContent=home?'ПОРТФЕЛЬ ВЗЫСКАНИЯ':'ДЕМОНСТРАЦИОННЫЙ РАЗДЕЛ';
   document.querySelector('h1').textContent=home?roles[state.role][1]:views[state.view][0];
   $('subtitle').textContent=home?roles[state.role][2]:'Пример рабочего раздела на вымышленных записях. Интеграции отключены.';
   document.querySelectorAll('nav [data-view]').forEach(btn=>{const active=btn.dataset.view===state.view;btn.classList.toggle('active',active);if(active)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');});
   if(!home) {renderModule();return;}
+  contactCenter?.unmount?.();
+  syncFilters();
   $('board').dataset.role=state.role;
   const firstPanel=state.role==='leader'?$('trend'):$('queue');
   if($('board').firstElementChild!==firstPanel)$('board').prepend(firstPanel);
@@ -172,13 +311,24 @@ function render() {
   const analysis=state.pane==='analysis'; $('analysis').hidden=!analysis; $('board').hidden=analysis;
   document.querySelectorAll('[data-pane]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.pane===(analysis?'analysis':'summary'))));
   const d=aggregate();
-  kpis(d);exceptions();renderChart(d);renderAnalytic(d);drawQueue();
+  const facts = caseFacts();
+  kpis(d, facts);
+  exceptions(facts);
+  renderChart(d);
+  renderAnalytic(d);
+  drawQueue();
 }
 function showCase(id) {
-  const c=cases.find(row=>row.id===id); if(!c)return;
+  const c=caseById(id); if(!c)return;
   state.caseId=id;
-  const done=state.done.has(id);
-  $('case-detail').innerHTML=`<div class="dialog-top"><div><p class="eyebrow">ВЫМЫШЛЕННЫЙ КЕЙС</p><h2 id="case-title">${esc(id)} · карточка кейса</h2></div><button type="button" class="control" data-close aria-label="Закрыть" autofocus>${icon('close')}</button></div><p class="muted">${esc(c.context)}</p><dl class="dialog-data"><div><dt>Баланс</dt><dd>${esc(money(c.amount))}</dd></div><div><dt>Просрочка</dt><dd>${c.dpd} дней</dd></div></dl><h3>Следующее действие</h3><p>${esc(c.title)}</p>${c.locked?'<p class="warning">Контакт заблокирован: в демо-истории записан отказ от звонков.</p>':''}<h3>История кейса</h3><ul>${c.history.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${done?'Задача уже отмечена выполненной.':'Действие меняет только демонстрационную очередь. Звонков и отправок нет.'}</p><div class="dialog-actions"><button type="button" class="control primary" data-complete ${c.locked||done?'disabled':''}>Отметить выполненной · демо</button></div>`;
+  const block = state.blocks.get(id);
+  const history = [...c.history];
+  if (block && !block.seeded) history.push(`${block.at} · контакт заблокирован: ${block.reason}`);
+  const warning = block ? `<p class="warning">Контакт заблокирован: ${esc(block.reason)} · ${esc(block.at)}.</p>` : '';
+  let note = 'Действие меняет только демонстрационную очередь. Звонков и отправок нет.';
+  if (state.done.has(id)) note = 'Задача уже отмечена выполненной.';
+  else if (!roleOwns(c)) note = 'Завершить задачу может сотрудник ответственной роли или руководитель.';
+  $('case-detail').innerHTML=`<div class="dialog-top"><div><p class="eyebrow">ВЫМЫШЛЕННЫЙ КЕЙС</p><h2 id="case-title">${esc(id)} · карточка кейса</h2></div><button type="button" class="control" data-close aria-label="Закрыть" autofocus>${icon('close')}</button></div><p class="muted">${esc(c.context)}</p><dl class="dialog-data"><div><dt>Баланс</dt><dd>${esc(money(c.amount))}</dd></div><div><dt>Просрочка</dt><dd>${c.dpd} дней</dd></div></dl><h3>Следующее действие</h3><p>${esc(c.title)}</p>${warning}<h3>История кейса</h3><ul>${history.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="muted">${esc(note)}</p><div class="dialog-actions"><button type="button" class="control primary" data-complete ${canComplete(c)?'':'disabled'}>Отметить выполненной · демо</button></div>`;
   caseDialog.showModal();
 }
 function setMenu(open) { $('sidebar').classList.toggle('open',open);$('menu').setAttribute('aria-expanded',String(open)); }
@@ -188,8 +338,8 @@ function announce(text) {
   toastTimer=setTimeout(()=>{$('toast').hidden=true;},4500);
 }
 function reset() {
-  Object.assign(state,{pane:'summary',role:'leader',view:'home',tab:null,period:30,segment:'all',chart:'recovery',caseId:null});
-  state.done.clear();$('period').value='30';$('segment').value='all';
+  contactCenter?.reset?.();
+  Object.assign(state, initialState());
   if(caseDialog.open)caseDialog.close();
   setMenu(false);render();window.scrollTo(0,0);announce('Демо возвращено к исходным данным.');
 }
@@ -219,8 +369,8 @@ document.addEventListener('click',e=>{
   else if(b.case)showCase(b.case);
   else if('close' in b)caseDialog.close();
   else if('complete' in b){
-    const c=cases.find(row=>row.id===state.caseId);
-    if(!c||c.locked||state.done.has(c.id))return;
+    const c=caseById(state.caseId);
+    if(!canComplete(c))return;
     state.done.add(c.id);caseDialog.close();render();
     const focusTarget=state.view==='home'?$('queue-title'):document.querySelector('#module-panel h2');
     focusTarget.tabIndex=-1;focusTarget.focus({preventScroll:true});announce(`Задача ${c.id} отмечена выполненной в демо.`);

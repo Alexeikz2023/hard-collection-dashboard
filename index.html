@@ -9,8 +9,10 @@
   <title>Hard Collection — операционный дашборд</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=2">
-  <link rel="stylesheet" href="./workspace.css?v=2">
-  <script src="./demo.js?v=3" defer></script>
+  <link rel="stylesheet" href="./workspace.css?v=3">
+  <link rel="stylesheet" href="./contact-center.css?v=1">
+  <script src="./contact-center.js?v=2" defer></script>
+  <script src="./demo.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip" href="#workspace">К содержанию</a>
@@ -28,6 +30,7 @@
     <main class="content">
       <section class="heading"><div><p class="eyebrow" id="eyebrow">ПОРТФЕЛЬ ВЗЫСКАНИЯ</p><h1>Операционный обзор</h1><p id="subtitle" class="muted"></p></div><div class="filters"><label><span>Период</span><select id="period"><option value="7">7 дней</option><option value="14">14 дней</option><option value="30" selected>30 дней</option></select></label><label><span>Просрочка</span><select id="segment"><option value="all">Все сегменты</option><option value="early">1–29 дней</option><option value="mid">30–89 дней</option><option value="late">90+ дней</option></select></label></div></section>
       <div id="dashboard">
+        <div class="cc-launch panel"><strong>Контакт-центр</strong> <span class="muted">Тестовая звонилка и диалог с ИИ.</span> <button type="button" class="control" data-view="communication" data-tab="contact">Открыть контакт-центр →</button></div>
         <div class="rolebar"><div class="sections" aria-label="Вид обзора"><button type="button" data-pane="summary">Сводка</button><button type="button" data-pane="analysis">Аналитика</button></div><span class="snapshot"><span data-icon="calendar" aria-hidden="true"></span><span id="snapshot"></span></span></div>
         <div class="board" id="board">
           <section class="panel trend" id="trend"></section>
